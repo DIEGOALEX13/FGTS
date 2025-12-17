@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta FGTS - Sede Crédito</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2D9F4D 0%, #1a7a35 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2D9F4D 0%, #45b566 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        
+        .form-container {
+            padding: 30px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            display: none;
+        }
+        
+        .question.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question label {
+            display: block;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .option {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background: #e8f5e9;
+            border-color: #2D9F4D;
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .option input[type="text"],
+        .option input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .option input:focus {
+            outline: none;
+            border-color: #2D9F4D;
+        }
+        
+        .btn {
+            background: #2D9F4D;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #45b566;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(45, 159, 77, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress {
+            background: #e0e0e0;
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            background: #2D9F4D;
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .blocked-message {
+            display: none;
+            text-align: center;
+            padding: 40px 30px;
+        }
+        
+        .blocked-message.show {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .blocked-message h2 {
+            color: #f44336;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .blocked-message p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        
+        .whatsapp-btn:hover {
+            background: #20BA5A;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+        
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 30px;
+        }
+        
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .success-message h2 {
+            color: #2D9F4D;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .success-message .emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Consulta FGTS</h1>
+            <p>Descubra se você pode antecipar</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            
+            <form id="quizForm">
+                <!-- Pergunta 1 -->
+                <div class="question active" data-question="1">
+                    <label>Você trabalha ou já trabalhou com CARTEIRA ASSINADA (CLT)?</label>
+                    <div class="option">
+                        <input type="radio" name="q1" value="sim_atual" id="q1a">
+                        <label for="q1a">Sim, trabalho atualmente</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="sim_passado" id="q1b">
+                        <label for="q1b">Sim, já trabalhei (desempregado)</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="nao" id="q1c">
+                        <label for="q1c">Não, nunca trabalhei de carteira</label>
+                    </div>
+                    <button type="button" class="btn" onclick="nextQuestion(1)" disabled id="btn1">Próximo</button>
+                </div>
+                
+                <!-- Pergunta 2 -->
+                <div class="question" data-question="2">
+                    <label>Por quanto tempo NO TOTAL você trabalhou com carteira assinada?</label>
+                    <div class="option">
+                        <input type="radio" name="q2" value="menos2" id="q2a">
+                        <label for="q2a">Menos de 2 anos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" value="2a3" id="q2b">
+                        <label for="q2b">2 a 3 anos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" value="3a5" id="q2c">
+                        <label for="q2c">3 a 5 anos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" value="5a10" id="q2d">
+                        <label for="q2d">5 a 10 anos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" value="mais10" id="q2e">
+                        <label for="q2e">Mais de 10 anos</label>
+                    </div>
+                    <button type="button" class="btn" onclick="nextQuestion(2)" disabled id="btn2">Próximo</button>
+                </div>
+                
+                <!-- Pergunta 3 -->
+                <div class="question" data-question="3">
+                    <label>Você já aderiu ao SAQUE-ANIVERSÁRIO do FGTS?</label>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">💡 É aquele saque que libera uma parte todo ano no mês do seu aniversário</p>
+                    <div class="option">
+                        <input type="radio" name="q3" value="nao" id="q3a">
+                        <label for="q3a">Não, nunca aderi</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="sim" id="q3b">
+                        <label for="q3b">Sim, já aderi</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="nao_sei" id="q3c">
+                        <label for="q3c">Não sei / Não tenho certeza</label>
+                    </div>
+                    <button type="button" class="btn" onclick="nextQuestion(3)" disabled id="btn3">Próximo</button>
+                </div>
+                
+                <!-- Pergunta 4 - Dados -->
+                <div class="question" data-question="4">
+                    <label>Você está QUALIFICADO! 🎉</label>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Preencha seus dados para continuar:</p>
+                    
+                    <div class="input-group">
+                        <label>Nome completo:</label>
+                        <input type="text" id="nome" placeholder="Seu nome" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>WhatsApp (com DDD):</label>
+                        <input type="tel" id="telefone" placeholder="(00) 00000-0000" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>CPF:</label>
+                        <input type="text" id="cpf" placeholder="000.000.000-00" required>
+                    </div>
+                    
+                    <button type="button" class="btn" onclick="submitForm()">CONTINUAR NO WHATSAPP</button>
+                </div>
+            </form>
+            
+            <!-- Mensagem de Bloqueio -->
+            <div class="blocked-message" id="blockedMessage">
+                <h2>⚠️ Não Qualificado</h2>
+                <p id="blockReason"></p>
+                <a href="https://wa.me/5591991507935" class="whatsapp-btn">📲 Falar Conosco</a>
+            </div>
+            
+            <!-- Mensagem de Sucesso -->
+            <div class="success-message" id="successMessage">
+                <div class="emoji">✅</div>
+                <h2>Qualificado!</h2>
+                <p>Redirecionando para o WhatsApp...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = 4;
+        let answers = {};
+
+        // Habilitar botão quando opção é selecionada
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const questionNum = this.name.replace('q', '');
+                document.getElementById('btn' + questionNum).disabled = false;
+            });
+        });
+
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function nextQuestion(questionNum) {
+            const selected = document.querySelector(`input[name="q${questionNum}"]:checked`);
+            if (!selected) return;
+
+            answers[`q${questionNum}`] = selected.value;
+
+            // Validações e bloqueios
+            if (questionNum === 1 && selected.value === 'nao') {
+                showBlocked('Infelizmente, a antecipação de FGTS é exclusiva para trabalhadores que possuem ou possuíram carteira assinada (CLT).<br><br>Mas não desanime! Entre em contato para conhecer outras soluções de crédito.');
+                return;
+            }
+
+            if (questionNum === 2 && selected.value === 'menos2') {
+                showBlocked('Obrigado pelo interesse!<br><br>Para ter um saldo que justifique a antecipação (mínimo R$ 3.000), recomendamos que você tenha pelo menos 3 anos de carteira assinada.<br><br>Continue trabalhando com carteira que em breve você atinge!');
+                return;
+            }
+
+            if (questionNum === 3 && selected.value === 'sim') {
+                showBlocked('Obrigado pela honestidade!<br><br>Quem já aderiu ao saque-aniversário geralmente já fez antecipação em outro lugar ou não tem mais saldo disponível para essa operação.<br><br>Mas podemos te ajudar com outras linhas de crédito! Entre em contato.');
+                return;
+            }
+
+            // Avançar para próxima pergunta
+            document.querySelector(`.question[data-question="${questionNum}"]`).classList.remove('active');
+            currentQuestion++;
+            document.querySelector(`.question[data-question="${currentQuestion}"]`).classList.add('active');
+            updateProgress();
+        }
+
+        function showBlocked(reason) {
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('blockReason').innerHTML = reason;
+            document.getElementById('blockedMessage').classList.add('show');
+        }
+
+        function submitForm() {
+            const nome = document.getElementById('nome').value;
+            const telefone = document.getElementById('telefone').value;
+            const cpf = document.getElementById('cpf').value;
+
+            if (!nome || !telefone || !cpf) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            // Mostrar sucesso
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('successMessage').classList.add('show');
+
+            // Construir mensagem WhatsApp
+            const tempo = answers.q2 === '3a5' ? '3 a 5 anos' : 
+                         answers.q2 === '5a10' ? '5 a 10 anos' : 
+                         answers.q2 === 'mais10' ? 'mais de 10 anos' : '2 a 3 anos';
+            
+            const mensagem = `Oi Diego! Acabei de preencher a consulta de FGTS.
+
+Meu nome é *${nome}*
+CPF: ${cpf}
+Trabalhei *${tempo}* com carteira assinada.
+
+Quero saber quanto posso antecipar! 💰`;
+
+            const whatsappUrl = `https://wa.me/5591991507935?text=${encodeURIComponent(mensagem)}`;
+
+            // Redirecionar após 2 segundos
+            setTimeout(() => {
+                window.location.href = whatsappUrl;
+            }, 2000);
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>
